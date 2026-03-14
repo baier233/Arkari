@@ -85,6 +85,11 @@ EnableRttiEraser("irobf-rtti", cl::init(false), cl::NotHidden,
   cl::desc("Enable RTTI Eraser."),
   cl::ZeroOrMore);
 
+static cl::opt<bool>
+EnableHandPngObfuscation("irobf-hpo", cl::init(false), cl::NotHidden,
+  cl::desc("Enable Hand PNG Obfuscation."),
+  cl::ZeroOrMore);
+
 
 static cl::opt<std::string>
 SamsaraConfigPath("samsara-cfg", cl::init(std::string{}), cl::NotHidden,
@@ -161,6 +166,7 @@ struct ObfuscationPassManager : public ModulePass {
     Opt->cfeOpt()->readOpt(EnableIRConstantFPEncryption,
                            LevelIRConstantFPEncryption);
     Opt->rttiOpt()->readOpt(EnableRttiEraser);
+    Opt->hpoOpt()->readOpt(EnableHandPngObfuscation);
     return Opt;
   }
 
@@ -169,7 +175,8 @@ struct ObfuscationPassManager : public ModulePass {
     if (EnableIndirectBr || EnableIndirectCall || EnableIndirectGV ||
         EnableIRFlattening || EnableIRStringEncryption ||
         EnableIRConstantIntEncryption || EnableIRConstantFPEncryption ||
-        EnableRttiEraser || !SamsaraConfigPath.empty()) {
+        EnableRttiEraser || EnableHandPngObfuscation ||
+        !SamsaraConfigPath.empty()) {
       EnableIRObfuscation = true;
     }
 
@@ -182,6 +189,10 @@ struct ObfuscationPassManager : public ModulePass {
         PointerType::getUnqual(M.getContext()));
 
     add(llvm::createConstantIntEncryptionPass(Options.get()));
+
+    if (EnableHandPngObfuscation || Options->hpoOpt()->isEnabled()) {
+      add(llvm::createHandPngObfuscationPass(Options.get()));
+    }
 
     add(llvm::createIndirectGlobalVariablePass(Options.get()));
 

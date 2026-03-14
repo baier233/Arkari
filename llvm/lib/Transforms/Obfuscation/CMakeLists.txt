@@ -12,12 +12,16 @@ add_llvm_library(LLVMObfuscation
   ConstantIntEncryption.cpp
   ConstantFPEncryption.cpp
   MicrosoftRTTIEraser.cpp
-  
+  HandPngObfuscation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../../../third-party/lodepng/lodepng.cpp
+
   ADDITIONAL_HEADER_DIRS
   ${LLVM_MAIN_INCLUDE_DIR}/llvm/Transforms/Obfuscation
-  
+
   DEPENDS
   LLVMLinker
   )
 
 add_dependencies(LLVMObfuscation intrinsics_gen LLVMLinker)
+target_include_directories(LLVMObfuscation PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../../../third-party/lodepng)
